@@ -1,5 +1,6 @@
 # The-Goose-Archive
 Archive of the Goose discord bot's files, incase the repository gets deleted
+
 What was Goose?
 
 Goose was a self-hosted Discord bot for AI conversations, translation, moderation and server management. You can run basic commands with a Discord bot token and add AI providers as needed.
