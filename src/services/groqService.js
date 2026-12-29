@@ -13,8 +13,8 @@ const { parseOpenAiText } = require('../utils/openai');
 const { sleep } = require('../utils/time');
 const { computeRetryDelayMs } = require('../utils/retry');
 
-function logGroqDebug(event) {
-  console.error(`[groq] ${event}`);
+function logGroqDebug(event, meta = {}) {
+  console.error(`[groq] ${event}`, meta);
 }
 
 function isRetryableChatError(err) {
