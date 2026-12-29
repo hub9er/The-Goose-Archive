@@ -58,7 +58,9 @@ function readBoolean(key, fallback = false) {
 module.exports = {
   CONFIG_PATH,
   RAW_CONFIG,
-  AI_INFERENCE_ONLY_PROVIDERS: readString('AI_INFERENCE_ONLY_PROVIDERS').split(',').map(name => name.trim().toLowerCase()),
+  AI_INFERENCE_ONLY_PROVIDERS: readString('AI_INFERENCE_ONLY_PROVIDERS')
+  .split(',')
+  .map(name => name.trim().toLowerCase()),
   CREATOR_USER_ID: readString('CREATOR_USER_ID'),
   EXEMPT_USER_ID: readString('EXEMPT_USER_ID'),
   TERMS_URL: readString('TERMS_URL'),
