@@ -1,4 +1,4 @@
-![Project Banner](assets/banner.png)
+![Goose Logo](imagestorage/goose avatar.gif)
 
 # The-Goose-Archive
 Archive of the Goose discord bot's files, incase the repository gets deleted
