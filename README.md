@@ -13,3 +13,7 @@ Then, Axo was released, and is a similar chatbot like Goose, the Discord server 
 What is the point of this repository?
 
 This repository is for keeping archives of Goose files safe, incase the original repo got deleted.
+
+What AI keys does this bot support?
+
+It supports HuggingFace, Groq, and Gemini AI keys.
