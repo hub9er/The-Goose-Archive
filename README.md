@@ -1,4 +1,4 @@
-![Goose logo](imagestorage/goose avatar.gif)
+![test](https://raw.githubusercontent.com/github/explore/main/topics/git/git.png)
 
 # The-Goose-Archive
 Archive of the Goose discord bot's files, incase the repository gets deleted
