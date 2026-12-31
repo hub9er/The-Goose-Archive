@@ -7,7 +7,7 @@ What was Goose?
 
 Goose was a self-hosted Discord bot for AI conversations, translation, moderation and server management. You can run basic commands with a Discord bot token and add AI providers as needed.
 Goose was created by Afkar, who can be found at https://afkar.fyi, and made Foxname (Roblox script hub), Shortlinker, and Custom RPC.
-Until, Afkar couldn't keep up by updating Goose then was discontinued. He released the source code for everyone to use. Goose was planned for it to do something else, but was discontinued.
+Until, jyreff (maple) announced that Afkar couldn't keep up by updating Goose then was discontinued. He released the source code for everyone to use. Goose was planned for it to do something else, but was discontinued.
 Then, Axo was released, and is a similar chatbot like Goose, the Discord server had a channel for Axo chatting.
 
 What is the point of this repository?
