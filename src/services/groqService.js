@@ -148,16 +148,18 @@ async function groqChatCompletion({
     }
 
     if (!data) {
+      logGroqDebug('bad_json_detail', {
+        model: modelName,
+        status: res.status,
+        contentType: res.headers?.get?.('content-type') || '',
+        rawLen: rawBody.length,
+        rawPreview: truncateForLog(rawBody, 300),
+      });
       const err = new Error('Groq returned non-JSON success response');
       err.code = 'GROQ_BAD_JSON';
       err.status = res.status;
       err.body = rawBody;
       err.model = modelName;
-      logGroqDebug('bad_json', {
-        model: modelName,
-        status: res.status,
-        bodyPreview: truncateForLog(rawBody, 420),
-      });
       throw err;
     }
 
@@ -166,6 +168,15 @@ async function groqChatCompletion({
     const finishReason = choice?.finish_reason || '';
     const content = parseOpenAiText(msg?.content);
     const toolCalls = Array.isArray(msg?.tool_calls) && msg.tool_calls.length > 0 ? msg.tool_calls : null;
+
+    logGroqDebug('finish', {
+      model: modelName,
+      finishReason,
+      tokenLimit,
+      usage: data?.usage || null,
+      len: String(content || '').length,
+      tail: String(content || '').slice(-40),
+    });
 
     logGroqDebug('finish', {
       model: modelName,
