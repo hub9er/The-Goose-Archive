@@ -167,6 +167,15 @@ async function groqChatCompletion({
     const content = parseOpenAiText(msg?.content);
     const toolCalls = Array.isArray(msg?.tool_calls) && msg.tool_calls.length > 0 ? msg.tool_calls : null;
 
+    logGroqDebug('finish', {
+      model: modelName,
+      finishReason,
+      tokenLimit,
+      usage: data?.usage || null,
+      len: String(content || '').length,
+      tail: String(content || '').slice(-40),
+    });
+
     if (toolCalls) {
       return {
         text: content || '',
