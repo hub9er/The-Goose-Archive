@@ -24,6 +24,10 @@ function isRetryableChatError(err) {
   return ['GROQ_FETCH_FAILED', 'GROQ_ABORTED', 'GROQ_TIMEOUT'].includes(err?.code);
 }
 
+function isGroqToolUseFailed(err) {
+  return Number(err?.status) === 400 && String(err?.providerCode || '').toLowerCase() === 'tool_use_failed';
+}
+
 function isGroqReasoningModel(modelName) {
   const name = String(modelName || '').trim().toLowerCase();
   if (!name) return false;
@@ -60,7 +64,7 @@ async function groqChatCompletion({
     controller.abort();
   }, timeoutMs);
 
-  async function attempt(modelName) {
+  async function attempt(modelName, requestTemperature = temperature) {
     const isReasoning = isGroqReasoningModel(modelName);
     const tokenLimit = Number.isInteger(maxCompletionTokens) && maxCompletionTokens > 0
       ? maxCompletionTokens
@@ -69,7 +73,7 @@ async function groqChatCompletion({
     const payload = {
       model: modelName,
       messages,
-      temperature,
+      temperature: requestTemperature,
       max_completion_tokens: tokenLimit,
     };
 
@@ -131,6 +135,7 @@ async function groqChatCompletion({
       err.status = res.status;
       err.body = rawBody;
       err.model = modelName;
+      err.providerCode = String(data?.error?.code || '').toLowerCase();
       err.finishReason = data?.choices?.[0]?.finish_reason || '';
       const retryAfterMs = extractRetryAfterMs({ headers: res.headers, body: rawBody });
       if (retryAfterMs > 0) {
@@ -140,6 +145,7 @@ async function groqChatCompletion({
       logGroqDebug('http_error', {
         model: modelName,
         status: res.status,
+        providerCode: err.providerCode,
         finishReason: err.finishReason,
         retryAfterMs: err.retryAfterMs || 0,
         bodyPreview: truncateForLog(rawBody, 420),
@@ -216,11 +222,19 @@ async function groqChatCompletion({
 
   try {
     const maxAttempts = GROQ_CHAT_RETRY_CONFIG.maxRetries + 1;
+    let retryingToolUseFailed = false;
     for (let attemptNumber = 1; attemptNumber <= maxAttempts; attemptNumber += 1) {
       try {
-        return await attempt(model);
+        const requestTemperature = retryingToolUseFailed
+          ? Math.min(Number(temperature) || 0, 0.2)
+          : temperature;
+        return await attempt(model, requestTemperature);
       } catch (e) {
-        const shouldRetry = isRetryableChatError(e) && !didTimeout && attemptNumber < maxAttempts;
+        const toolUseFailed = isGroqToolUseFailed(e);
+        const shouldRetry = !didTimeout && (
+          (toolUseFailed && attemptNumber < 2) ||
+          (!toolUseFailed && isRetryableChatError(e) && attemptNumber < maxAttempts)
+        );
         if (!shouldRetry) throw e;
 
         const retryDelayMs = computeRetryDelayMs(e, attemptNumber, GROQ_CHAT_RETRY_CONFIG);
@@ -231,10 +245,13 @@ async function groqChatCompletion({
           retryDelayMs,
           status: Number(e?.status || 0),
           code: String(e?.code || ''),
+          providerCode: String(e?.providerCode || ''),
         });
         await sleep(retryDelayMs);
+        retryingToolUseFailed = toolUseFailed;
       }
     }
+
     throw new Error('Groq chat retry loop exhausted unexpectedly');
   } finally {
     clearTimeout(timeout);

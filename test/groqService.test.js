@@ -143,6 +143,43 @@ test('retries retryable HTTP errors up to configured limit', async () => {
   assert.equal(calls, 3);
 });
 
+test('retries Groq tool_use_failed once with a lower temperature', async () => {
+  const temperatures = [];
+  global.fetch = async (_url, init = {}) => {
+    const payload = JSON.parse(String(init.body || '{}'));
+    temperatures.push(payload.temperature);
+    if (temperatures.length === 1) {
+      return makeJsonResponse({
+        error: {
+          code: 'tool_use_failed',
+          message: 'Failed to call a function.',
+        },
+      }, 400);
+    }
+
+    return makeJsonResponse({
+      choices: [
+        {
+          finish_reason: 'stop',
+          message: { role: 'assistant', content: 'recovered with a valid tool call' },
+        },
+      ],
+    });
+  };
+
+  const text = await groqChatCompletion({
+    apiKey: 'gsk_test',
+    messages: [{ role: 'user', content: 'look this up' }],
+    model: 'llama-3.3-70b-versatile',
+    temperature: 0.9,
+    tools: [{ type: 'function', function: { name: 'web_search' } }],
+    timeoutMs: 2000,
+  });
+
+  assert.equal(text, 'recovered with a valid tool call');
+  assert.deepEqual(temperatures, [0.9, 0.2]);
+});
+
 test('marks timeout abort as GROQ_TIMEOUT', async () => {
   global.fetch = async (_url, opts = {}) =>
     new Promise((_resolve, reject) => {
