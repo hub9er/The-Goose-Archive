@@ -11,9 +11,7 @@ async function sendAiReplyGuaranteed({
     len: String(content || '').length,
     tail: String(content || '').slice(-40),
   });
-  let primary;
-  try {
-    primary = await sendPrimary(content);
+
   let primary;
   try {
     primary = await sendPrimary(content);
