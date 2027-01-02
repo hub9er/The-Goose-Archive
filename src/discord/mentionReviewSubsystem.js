@@ -286,7 +286,13 @@ function createMentionReviewSubsystem({
     const danger = detectDangerousMentionsFn(content);
     const safeAllowedMentions = allowedMentions || allowedMentionsSafe();
 
-    if (!danger.dangerous || noMentionsOnApprove) {
+        if (!danger.dangerous || noMentionsOnApprove) {
+      console.log('[send] primary', {
+        source,
+        replyToMessageId,
+        len: String(content || '').length,
+        tail: String(content || '').slice(-40),
+      });
       try {
         let sentMessage = null;
         await retryFn(async () => {
@@ -301,6 +307,7 @@ function createMentionReviewSubsystem({
             sentMessage = await channel.send({ content, allowedMentions: safeAllowedMentions, files });
           }
         });
+        
         return {
           sent: true,
           reviewed: false,
