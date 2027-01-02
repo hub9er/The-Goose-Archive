@@ -1337,7 +1337,6 @@ function createAiChatHandler(deps = {}) {
           tail: String(content || '').slice(-40),
         });
         if (!isGuildContext) {
-        if (!isGuildContext) {
           const payload = {
             content,
             allowedMentions: allowedMentionsSafe(),
