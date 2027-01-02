@@ -1,4 +1,4 @@
-// Reply infrastructure: guaranteed reply with fallback + bot message tracking
+// Reply infrastructure: guaranteed reply with fallback+bot message tracking
 
 async function sendAiReplyGuaranteed({
   content,
@@ -7,6 +7,13 @@ async function sendAiReplyGuaranteed({
   fallbackText = 'i glitched lol say it again',
   forceVisibleReply = true,
 } = {}) {
+  console.log('[ai] final_reply', {
+    len: String(content || '').length,
+    tail: String(content || '').slice(-40),
+  });
+  let primary;
+  try {
+    primary = await sendPrimary(content);
   let primary;
   try {
     primary = await sendPrimary(content);
