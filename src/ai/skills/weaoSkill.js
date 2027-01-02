@@ -10,7 +10,7 @@ class WeaoSkill extends BaseSkill {
         type: 'object',
         properties: {
           executor_name: {
-            type: 'string',
+            type: ['string', 'null'],
             description: "Name of the executor to check (e.g. 'solara', 'wave', 'hydrogen', 'celery', or leave empty for overall tracker summary).",
           },
         },

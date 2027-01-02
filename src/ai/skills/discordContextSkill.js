@@ -14,15 +14,15 @@ class DiscordContextSkill extends BaseSkill {
             description: "What to inspect: 'channel' for channel details/topic, 'member' for user roles and profile, or 'messages' for recent channel conversation history.",
           },
           channel_id: {
-            type: 'string',
+            type: ['string', 'null'],
             description: 'Only the current channel can be inspected.',
           },
           user_id: {
-            type: 'string',
+            type: ['string', 'null'],
             description: "Optional user ID or mention when inspecting 'member'. Defaults to current author.",
           },
           limit: {
-            type: 'integer',
+            type: ['integer', 'null'],
             description: "Number of recent messages to retrieve (1 to 10, default 5) when target is 'messages'.",
             minimum: 1,
             maximum: 10,

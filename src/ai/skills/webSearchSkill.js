@@ -52,11 +52,11 @@ class WebSearchSkill extends BaseSkill {
         type: 'object',
         properties: {
           query: {
-            type: 'string',
+            type: ['string', 'null'],
             description: 'Search query terms to search for on the web.',
           },
           url: {
-            type: 'string',
+            type: ['string', 'null'],
             description:
               'Optional URL to directly fetch page content from instead of searching.',
           },

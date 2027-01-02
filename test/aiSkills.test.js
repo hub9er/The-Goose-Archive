@@ -510,6 +510,17 @@ test('createDefaultSkillRegistry populates default bot skills', () => {
   assert.equal(registry.hasSkill('discord_inspect'), true);
   assert.equal(registry.hasSkill('weao_executor_status'), true);
   assert.equal(registry.hasSkill('web_search'), true);
+
+  const tools = Object.fromEntries(registry.getOpenAiTools().map((tool) => [
+    tool.function.name,
+    tool.function.parameters.properties,
+  ]));
+  assert.deepEqual(tools.discord_inspect.channel_id.type, ['string', 'null']);
+  assert.deepEqual(tools.discord_inspect.user_id.type, ['string', 'null']);
+  assert.deepEqual(tools.discord_inspect.limit.type, ['integer', 'null']);
+  assert.deepEqual(tools.weao_executor_status.executor_name.type, ['string', 'null']);
+  assert.deepEqual(tools.web_search.query.type, ['string', 'null']);
+  assert.deepEqual(tools.web_search.url.type, ['string', 'null']);
 });
 
 test('runSkillLoop executes single turn when no tool calls requested', async () => {
