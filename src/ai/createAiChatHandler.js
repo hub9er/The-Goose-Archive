@@ -1330,6 +1330,13 @@ function createAiChatHandler(deps = {}) {
         mentionUserIds = [],
         files,
       } = {}) {
+        console.log('[ai] primary_in', {
+          isGuildContext,
+          source,
+          len: String(content || '').length,
+          tail: String(content || '').slice(-40),
+        });
+        if (!isGuildContext) {
         if (!isGuildContext) {
           const payload = {
             content,
